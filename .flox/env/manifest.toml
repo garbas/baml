@@ -104,8 +104,88 @@ on-activate = '''
   export CARGO_HOME="$FLOX_ENV_CACHE/cargo"
   export PATH="$CARGO_HOME/bin:$PATH"
 
+  # Redirect npm global installs to a writable cache location
+  export NPM_CONFIG_PREFIX="$FLOX_ENV_CACHE/npm"
+  export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
+
+  # Keep Go tools inside the project cache, not in ~/go
+  export GOPATH="$FLOX_ENV_CACHE/go"
+  export PATH="$GOPATH/bin:$PATH"
+
+  # Keep uv tool installs inside the project cache
+  export UV_TOOL_DIR="$FLOX_ENV_CACHE/uv/tools"
+  export UV_TOOL_BIN_DIR="$FLOX_ENV_CACHE/uv/bin"
+  export PATH="$UV_TOOL_BIN_DIR:$PATH"
+
   # Git config include — preserved from .envrc
   git config --local include.path ../.gitconfig 2>/dev/null || true
+
+  # ─── Per-tool catalog-migration flags ────────────────────────
+  # Each defaults to bootstrap mode (Approach A).
+  # Set =1 when migrating that tool to the catalog (Approach C).
+  : "${BAML_FLOX_RUST_FROM_CATALOG:=0}"
+  : "${BAML_FLOX_WASMPACK_FROM_CATALOG:=0}"
+  : "${BAML_FLOX_PNPM_FROM_CATALOG:=0}"
+  : "${BAML_FLOX_GO_TOOLS_FROM_CATALOG:=0}"
+  : "${BAML_FLOX_CARGO_TOOLS_FROM_CATALOG:=0}"
+  : "${BAML_FLOX_PYTHON_TOOLS_FROM_CATALOG:=0}"
+
+  # Master switch: flip every per-tool flag at once.
+  if [ "${BAML_FLOX_ALL_FROM_CATALOG:-0}" = "1" ]; then
+    BAML_FLOX_RUST_FROM_CATALOG=1
+    BAML_FLOX_WASMPACK_FROM_CATALOG=1
+    BAML_FLOX_PNPM_FROM_CATALOG=1
+    BAML_FLOX_GO_TOOLS_FROM_CATALOG=1
+    BAML_FLOX_CARGO_TOOLS_FROM_CATALOG=1
+    BAML_FLOX_PYTHON_TOOLS_FROM_CATALOG=1
+  fi
+
+  bootstrap_rust() {
+    [ "$BAML_FLOX_RUST_FROM_CATALOG" = "1" ] && return 0
+    [ -d "$RUSTUP_HOME/toolchains" ] && return 0
+    rustup show >/dev/null 2>&1 || true
+  }
+
+  bootstrap_wasm_pack() {
+    [ "$BAML_FLOX_WASMPACK_FROM_CATALOG" = "1" ] && return 0
+    command -v wasm-pack >/dev/null && return 0
+    cargo install --locked --version 0.14.0 wasm-pack
+  }
+
+  bootstrap_cargo_tools() {
+    [ "$BAML_FLOX_CARGO_TOOLS_FROM_CATALOG" = "1" ] && return 0
+    for tool in bacon cross cargo-watch; do
+      command -v "$tool" >/dev/null || cargo install --locked "$tool"
+    done
+  }
+
+  bootstrap_go_tools() {
+    [ "$BAML_FLOX_GO_TOOLS_FROM_CATALOG" = "1" ] && return 0
+    command -v protoc-gen-go >/dev/null \
+      || go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.34.1
+    command -v goimports >/dev/null \
+      || go install golang.org/x/tools/cmd/goimports@v0.36.0
+  }
+
+  bootstrap_python_tools() {
+    [ "$BAML_FLOX_PYTHON_TOOLS_FROM_CATALOG" = "1" ] && return 0
+    command -v ruff >/dev/null || uv tool install ruff
+  }
+
+  bootstrap_node_tools() {
+    [ "$BAML_FLOX_PNPM_FROM_CATALOG" = "1" ] && return 0
+    command -v pnpm >/dev/null || npm install -g pnpm@10.14.0
+    command -v infisical >/dev/null || npm install -g @infisical/cli
+  }
+
+  if [ "${BAML_FLOX_BOOTSTRAP:-1}" = "1" ]; then
+    bootstrap_rust
+    bootstrap_wasm_pack
+    bootstrap_cargo_tools
+    bootstrap_go_tools
+    bootstrap_python_tools
+    bootstrap_node_tools
+  fi
 '''
 
 [options]
