@@ -70,7 +70,10 @@ libiconv.systems  = ["x86_64-darwin", "aarch64-darwin"]
 libiconv.outputs = "all"
 
 [vars]
-# populated in Task 4
+BAML_INTERNAL = "1"
+NEXT_PUBLIC_FIDDLE_BETA_DEFAULT = "true"
+RB_SYS_CARGO_PROFILE = "dev"
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER = "aarch64-linux-gnu-gcc"
 
 [hook]
 on-activate = '''
