@@ -1,7 +1,73 @@
-version = 1
+schema-version = "1.12.0"
 
 [install]
-# populated in Task 3
+# ─── Tier 1: catalog only ────────────────────────────────────
+go.pkg-path        = "go_1_23"
+go.outputs = "all"
+python313.pkg-path = "python313"
+python313.outputs = "all"
+ruby.pkg-path      = "ruby_3_2"
+ruby.outputs = "all"
+nodejs.pkg-path    = "nodejs_22"
+nodejs.priority    = 4
+jdk.pkg-path       = "temurin-bin-23"
+jdk.outputs = "all"
+uv.pkg-path        = "uv"
+uv.outputs = "all"
+
+cmake.pkg-path       = "cmake"
+cmake.outputs = "all"
+pkg-config.pkg-path  = "pkg-config"
+pkg-config.outputs = "all"
+openssl.pkg-path     = "openssl"
+openssl.outputs = "all"
+libclang.pkg-path    = "llvmPackages.libclang"
+libclang.outputs = "all"
+clang.pkg-path       = "clang"
+clang.priority       = 4
+protobuf.pkg-path    = "protobuf"
+protobuf.outputs = "all"
+flatbuffers.pkg-path = "flatbuffers"
+flatbuffers.outputs = "all"
+maturin.pkg-path     = "maturin"
+maturin.outputs = "all"
+
+just.pkg-path     = "just"
+just.outputs = "all"
+ripgrep.pkg-path  = "ripgrep"
+ripgrep.outputs = "all"
+jq.pkg-path       = "jq"
+jq.outputs = "all"
+git.pkg-path      = "git"
+git.outputs = "all"
+
+wasm-bindgen-cli.pkg-path = "wasm-bindgen-cli"
+wasm-bindgen-cli.outputs = "all"
+napi-rs-cli.pkg-path      = "napi-rs-cli"
+
+pixman.pkg-path  = "pixman"
+pixman.outputs = "all"
+cairo.pkg-path   = "cairo"
+cairo.outputs = "all"
+pango.pkg-path   = "pango"
+pango.outputs = "all"
+libjpeg.pkg-path = "libjpeg"
+libjpeg.outputs = "all"
+giflib.pkg-path  = "giflib"
+giflib.outputs = "all"
+librsvg.pkg-path = "librsvg"
+librsvg.outputs = "all"
+
+# Platform-conditional
+lld.pkg-path = "lld"
+lld.systems  = ["x86_64-linux", "aarch64-linux"]
+lld.outputs = "all"
+gcc.pkg-path = "gcc"
+gcc.systems  = ["x86_64-linux", "aarch64-linux"]
+gcc.outputs = "all"
+libiconv.pkg-path = "darwin.libiconv"
+libiconv.systems  = ["x86_64-darwin", "aarch64-darwin"]
+libiconv.outputs = "all"
 
 [vars]
 # populated in Task 4
