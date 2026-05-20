@@ -125,7 +125,7 @@ on-activate = '''
   # Set =1 when migrating that tool to the catalog (Approach C).
   : "${BAML_FLOX_RUST_FROM_CATALOG:=0}"
   : "${BAML_FLOX_WASMPACK_FROM_CATALOG:=0}"
-  : "${BAML_FLOX_PNPM_FROM_CATALOG:=0}"
+  : "${BAML_FLOX_NODE_TOOLS_FROM_CATALOG:=0}"
   : "${BAML_FLOX_GO_TOOLS_FROM_CATALOG:=0}"
   : "${BAML_FLOX_CARGO_TOOLS_FROM_CATALOG:=0}"
   : "${BAML_FLOX_PYTHON_TOOLS_FROM_CATALOG:=0}"
@@ -134,7 +134,7 @@ on-activate = '''
   if [ "${BAML_FLOX_ALL_FROM_CATALOG:-0}" = "1" ]; then
     BAML_FLOX_RUST_FROM_CATALOG=1
     BAML_FLOX_WASMPACK_FROM_CATALOG=1
-    BAML_FLOX_PNPM_FROM_CATALOG=1
+    BAML_FLOX_NODE_TOOLS_FROM_CATALOG=1
     BAML_FLOX_GO_TOOLS_FROM_CATALOG=1
     BAML_FLOX_CARGO_TOOLS_FROM_CATALOG=1
     BAML_FLOX_PYTHON_TOOLS_FROM_CATALOG=1
@@ -143,7 +143,8 @@ on-activate = '''
   bootstrap_rust() {
     [ "$BAML_FLOX_RUST_FROM_CATALOG" = "1" ] && return 0
     [ -d "$RUSTUP_HOME/toolchains" ] && return 0
-    rustup show >/dev/null 2>&1 || true
+    rustup show >/dev/null 2>&1 \
+      || echo "warning: rustup show failed — Rust toolchain may be missing" >&2
   }
 
   bootstrap_wasm_pack() {
@@ -176,7 +177,7 @@ on-activate = '''
   }
 
   bootstrap_node_tools() {
-    [ "$BAML_FLOX_PNPM_FROM_CATALOG" = "1" ] && return 0
+    [ "$BAML_FLOX_NODE_TOOLS_FROM_CATALOG" = "1" ] && return 0
     command -v pnpm >/dev/null || npm install -g pnpm@10.14.0
     command -v infisical >/dev/null || npm install -g @infisical/cli
   }
