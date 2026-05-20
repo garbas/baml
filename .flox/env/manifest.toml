@@ -74,6 +74,11 @@ rustup.pkg-path = "rustup"
 
 [vars]
 BAML_INTERNAL = "1"
+RUSTUP_NO_AUTO_UPDATE = "1"
+# Pin uv to the Python version provided by the flox env (python313 package).
+# Without this, uv may pick a newer user-managed Python (e.g. 3.14) that
+# is incompatible with pinned dependencies like markupsafe==2.1.5.
+UV_PYTHON = "3.13"
 NEXT_PUBLIC_FIDDLE_BETA_DEFAULT = "true"
 RB_SYS_CARGO_PROFILE = "dev"
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER = "aarch64-linux-gnu-gcc"
@@ -142,9 +147,17 @@ on-activate = '''
 
   bootstrap_rust() {
     [ "$BAML_FLOX_RUST_FROM_CATALOG" = "1" ] && return 0
-    [ -d "$RUSTUP_HOME/toolchains" ] && return 0
-    rustup show >/dev/null 2>&1 \
+    # Ensure toolchain is installed in $RUSTUP_HOME (project-local cache)
+    [ -d "$RUSTUP_HOME/toolchains" ] || rustup show >/dev/null 2>&1 \
       || echo "warning: rustup show failed — Rust toolchain may be missing" >&2
+
+    # Turbo's strict env mode strips RUSTUP_HOME from subprocesses, so turbo
+    # tasks fall back to ~/.rustup. Pre-install the toolchain there too so
+    # parallel cargo/wasm-pack tasks don't race-download it on first run.
+    if [ ! -d "$HOME/.rustup/toolchains" ]; then
+      RUSTUP_HOME="$HOME/.rustup" rustup show >/dev/null 2>&1 \
+        || echo "warning: ~/.rustup bootstrap failed" >&2
+    fi
   }
 
   bootstrap_wasm_pack() {
