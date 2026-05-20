@@ -157,6 +157,9 @@ on-activate = '''
     for tool in bacon cross cargo-watch; do
       command -v "$tool" >/dev/null || cargo install --locked "$tool"
     done
+    # prek 0.4.1 needs rustc >=1.93.1; pin to last compatible version
+    command -v prek >/dev/null \
+      || cargo install --locked --version 0.3.13 prek
   }
 
   bootstrap_go_tools() {
