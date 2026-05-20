@@ -69,6 +69,9 @@ libiconv.pkg-path = "darwin.libiconv"
 libiconv.systems  = ["x86_64-darwin", "aarch64-darwin"]
 libiconv.outputs = "all"
 
+# ─── Tier 3: bootstrapped via cargo/go/uv/npm in hook ──────────
+rustup.pkg-path = "rustup"
+
 [vars]
 BAML_INTERNAL = "1"
 NEXT_PUBLIC_FIDDLE_BETA_DEFAULT = "true"
@@ -77,7 +80,32 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER = "aarch64-linux-gnu-gcc"
 
 [hook]
 on-activate = '''
-echo "flox env activated (skeleton)"
+  # Paths derived from flox-installed packages
+  export LIBCLANG_PATH="$FLOX_ENV/lib"
+  export RUST_SRC_PATH="$FLOX_ENV/lib/rustlib/src/rust/library"
+
+  # baml-repo tools come first
+  export PATH="$FLOX_ENV_PROJECT/tools:$PATH"
+
+  # macOS SDK + CGO (lifted from flake.nix shellHook)
+  if [ "$(uname)" = "Darwin" ]; then
+    unset DEVELOPER_DIR_FOR_TARGET
+    if [ -d "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk" ]; then
+      export SDKROOT="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+    elif [ -d "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ]; then
+      export SDKROOT="/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+    fi
+    export CGO_ENABLED=1
+    export CGO_LDFLAGS="-isysroot $SDKROOT"
+  fi
+
+  # Keep rustup / cargo state inside the project, not in ~/.rustup
+  export RUSTUP_HOME="$FLOX_ENV_CACHE/rustup"
+  export CARGO_HOME="$FLOX_ENV_CACHE/cargo"
+  export PATH="$CARGO_HOME/bin:$PATH"
+
+  # Git config include — preserved from .envrc
+  git config --local include.path ../.gitconfig 2>/dev/null || true
 '''
 
 [options]
